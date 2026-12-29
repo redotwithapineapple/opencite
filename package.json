@@ -1,0 +1,31 @@
+{
+  "name": "opencite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenCite — a visual research studio for open scholarly literature.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/instrument-serif": "6.0.0",
+    "d3-force": "3.0.0",
+    "dompurify": "3.5.2",
+    "lucide-react": "1.96.0",
+    "marked": "18.4.5",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/d3-force": "3.0.10",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}
