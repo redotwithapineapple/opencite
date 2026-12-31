@@ -1,0 +1,146 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android APK
+    runs-on: ubuntu-latest
+    env:
+      OPENCITE_APP_URL: ${{ vars.OPENCITE_APP_URL || 'https://opencitev1.vercel.app' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Generate the Capacitor shell
+        shell: bash
+        run: |
+          APP_URL="${OPENCITE_APP_URL:-https://opencitev1.vercel.app}"
+          echo "Android shell will load $APP_URL"
+          mkdir -p capacitor-shell/www
+          cat > capacitor-shell/www/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+              <meta name="theme-color" content="#070913" />
+              <title>OpenCite</title>
+              <style>
+                html,
+                body {
+                  margin: 0;
+                  height: 100%;
+                  background: #070913;
+                  color: #f3f3f8;
+                  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+                }
+                body {
+                  display: grid;
+                  place-items: center;
+                  text-align: center;
+                }
+                .mark {
+                  width: 64px;
+                  height: 64px;
+                  margin: 0 auto 18px;
+                  border-radius: 18px;
+                  border: 1px solid rgba(255, 255, 255, 0.12);
+                  background: linear-gradient(145deg, rgba(185, 172, 255, 0.25), rgba(111, 214, 255, 0.1));
+                  display: grid;
+                  place-items: center;
+                }
+                .dot {
+                  width: 14px;
+                  height: 14px;
+                  border-radius: 50%;
+                  background: #b9acff;
+                  box-shadow: 0 0 30px #9d8cff;
+                }
+                h1 {
+                  margin: 0 0 6px;
+                  font-size: 22px;
+                  letter-spacing: -0.02em;
+                }
+                p {
+                  margin: 0;
+                  color: #aeb3c3;
+                  font-size: 13px;
+                }
+              </style>
+            </head>
+            <body>
+              <main>
+                <div class="mark"><span class="dot"></span></div>
+                <h1>OpenCite</h1>
+                <p>Opening your research desk…</p>
+              </main>
+            </body>
+          </html>
+          EOF
+          cat > capacitor-shell/package.json <<'EOF'
+          {
+            "name": "opencite-android",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          APP_URL="$APP_URL" node -e '
+            const fs = require("fs");
+            const url = process.env.APP_URL || "https://opencitev1.vercel.app";
+            fs.writeFileSync(
+              "capacitor-shell/capacitor.config.json",
+              JSON.stringify(
+                {
+                  appId: "com.opencite.app",
+                  appName: "OpenCite",
+                  webDir: "www",
+                  server: { url: url.replace(/\/$/, ""), cleartext: false },
+                },
+                null,
+                2
+              ) + "\n"
+            );
+          '
+
+      - name: Install Capacitor packages
+        shell: bash
+        working-directory: capacitor-shell
+        run: npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+
+      - name: Add Android platform
+        shell: bash
+        working-directory: capacitor-shell
+        run: npx cap add android
+
+      - name: Sync web assets and config
+        shell: bash
+        working-directory: capacitor-shell
+        run: npx cap sync android
+
+      - name: Build debug APK
+        shell: bash
+        working-directory: capacitor-shell/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Upload the Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenCite-Android-Standalone
+          path: capacitor-shell/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

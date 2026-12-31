@@ -1,0 +1,146 @@
+name: Build Desktop Apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      OPENCITE_APP_URL: ${{ vars.OPENCITE_APP_URL || 'https://opencitev1.vercel.app' }}
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Resolve the live app URL
+        shell: bash
+        run: |
+          APP_URL="${OPENCITE_APP_URL:-https://opencitev1.vercel.app}"
+          echo "APP_URL=$APP_URL" >> "$GITHUB_ENV"
+          echo "Desktop shell will load $APP_URL"
+
+      - name: Generate the Electron shell
+        shell: bash
+        run: |
+          mkdir -p electron-shell
+          cat > electron-shell/package.json <<'EOF'
+          {
+            "name": "opencite-desktop",
+            "version": "1.0.0",
+            "private": true,
+            "description": "OpenCite desktop shell",
+            "author": "OpenCite",
+            "license": "MIT",
+            "main": "main.js",
+            "build": {
+              "appId": "com.opencite.desktop",
+              "productName": "OpenCite",
+              "files": ["main.js"],
+              "win": {
+                "target": "portable"
+              },
+              "mac": {
+                "target": "dmg"
+              },
+              "linux": {
+                "target": "AppImage"
+              }
+            }
+          }
+          EOF
+          cat > electron-shell/main.js <<'EOF'
+          const { app, BrowserWindow, shell } = require("electron");
+
+          const APP_URL = (process.env.APP_URL || "https://opencitev1.vercel.app").replace(/\/$/, "");
+
+          function isAppUrl(url) {
+            try {
+              const target = new URL(url);
+              const live = new URL(APP_URL);
+              return target.origin === live.origin || target.hostname === "publikhq.com";
+            } catch {
+              return false;
+            }
+          }
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 820,
+              backgroundColor: "#070913",
+              autoHideMenuBar: true,
+              title: "OpenCite",
+              webPreferences: {
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true,
+              },
+            });
+
+            win.loadURL(APP_URL);
+
+            win.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.startsWith("https://") || url.startsWith("http://")) {
+                shell.openExternal(url);
+              }
+              return { action: "deny" };
+            });
+
+            win.webContents.on("will-navigate", (event, url) => {
+              if (!isAppUrl(url)) {
+                event.preventDefault();
+                if (url.startsWith("https://") || url.startsWith("http://")) {
+                  shell.openExternal(url);
+                }
+              }
+            });
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on("activate", () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on("window-all-closed", () => {
+            if (process.platform !== "darwin") app.quit();
+          });
+          EOF
+
+      - name: Install Electron tooling
+        shell: bash
+        working-directory: electron-shell
+        run: npm install --no-audit --no-fund electron electron-builder
+
+      - name: Build installers
+        shell: bash
+        working-directory: electron-shell
+        run: npx electron-builder --publish never
+
+      - name: Upload installers to GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: OpenCite v1.0.0
+          files: |
+            electron-shell/dist/*.exe
+            electron-shell/dist/*.dmg
+            electron-shell/dist/*.AppImage
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
