@@ -16,6 +16,7 @@ declare global {
         trust?: boolean;
         macros?: Record<string, string>;
         ignoredTags?: string[];
+        ignoredClasses?: string[];
       },
     ) => void;
   }
@@ -27,6 +28,47 @@ interface MathTextProps {
   className?: string;
   inline?: boolean;
   title?: string;
+}
+
+/**
+ * KaTeX auto-render turns every "$...$" into math, which also catches money
+ * like "$5" or "$10". Mask currency-like dollars before typesetting and put
+ * them back afterwards so prices stay plain text.
+ */
+const CURRENCY_MASK = "\uE000";
+const CURRENCY_RE = /\$\d[\d,]*(?:\.\d+)?(?![A-Za-z0-9\\])/g;
+
+function textNodesOutsideMath(root: HTMLElement): Text[] {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (node.parentElement?.closest(".katex")) continue;
+    nodes.push(node);
+  }
+  return nodes;
+}
+
+function maskCurrency(root: HTMLElement): boolean {
+  let changed = false;
+  for (const node of textNodesOutsideMath(root)) {
+    const value = node.nodeValue;
+    if (!value || !value.includes("$")) continue;
+    const next = value.replace(CURRENCY_RE, (match) => `${CURRENCY_MASK}${match.slice(1)}`);
+    if (next !== value) {
+      node.nodeValue = next;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function unmaskCurrency(root: HTMLElement): void {
+  for (const node of textNodesOutsideMath(root)) {
+    if (node.nodeValue?.includes(CURRENCY_MASK)) {
+      node.nodeValue = node.nodeValue.split(CURRENCY_MASK).join("$");
+    }
+  }
 }
 
 /**
@@ -54,6 +96,7 @@ export default function MathText({ text, markdown = false, className, inline = f
       if (cancelled) return;
       const render = window.renderMathInElement;
       if (typeof render === "function") {
+        const masked = maskCurrency(el);
         try {
           render(el, {
             delimiters: [
@@ -67,9 +110,12 @@ export default function MathText({ text, markdown = false, className, inline = f
             strict: "ignore",
             trust: false,
             macros: katexMacros(),
+            ignoredClasses: ["math-escape"],
           });
         } catch {
           // The source stays readable if KaTeX cannot process a formula.
+        } finally {
+          if (masked) unmaskCurrency(el);
         }
       } else if (attempts < 40) {
         attempts += 1;

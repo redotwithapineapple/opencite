@@ -9,6 +9,7 @@ import {
 } from "react";
 import type {
   AiConfig,
+  Author,
   BoardEdge,
   BoardNote,
   Collection,
@@ -96,6 +97,97 @@ function defaultState(): WorkspaceState {
 
 const NOTE_COLORS: NoteColor[] = ["amber", "mint", "violet", "rose", "sky"];
 
+const stringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+
+const textOr = (value: unknown, fallback = ""): string => (typeof value === "string" ? value : fallback);
+
+const finiteNumber = (value: unknown, fallback: number): number =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback;
+
+const optionalText = (value: unknown): string | null => (typeof value === "string" ? value : null);
+
+function normalizePaper(id: string, value: unknown): Paper | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const p = value as Record<string, unknown>;
+  const authors: Author[] = Array.isArray(p.authors)
+    ? p.authors
+        .filter(
+          (a): a is { id?: unknown; name: string } =>
+            Boolean(a) && typeof a === "object" && typeof (a as { name?: unknown }).name === "string",
+        )
+        .map((a) => ({ id: optionalText(a.id), name: a.name }))
+    : [];
+  const biblio =
+    p.biblio && typeof p.biblio === "object" && !Array.isArray(p.biblio)
+      ? (p.biblio as Record<string, unknown>)
+      : {};
+  return {
+    id: textOr(p.id) || id,
+    doi: optionalText(p.doi),
+    title: textOr(p.title) || "Untitled work",
+    year: typeof p.year === "number" && Number.isFinite(p.year) ? p.year : null,
+    date: optionalText(p.date),
+    citations: finiteNumber(p.citations, 0),
+    type: optionalText(p.type),
+    authors,
+    authorCount: Math.max(finiteNumber(p.authorCount, authors.length), authors.length),
+    venue: optionalText(p.venue),
+    abstract: optionalText(p.abstract),
+    pdfUrl: optionalText(p.pdfUrl),
+    landingUrl: optionalText(p.landingUrl),
+    oaUrl: optionalText(p.oaUrl),
+    isOa: Boolean(p.isOa),
+    referencedWorks: stringList(p.referencedWorks),
+    relatedWorks: stringList(p.relatedWorks),
+    citedByApiUrl: optionalText(p.citedByApiUrl),
+    fields: stringList(p.fields),
+    biblio: {
+      volume: optionalText(biblio.volume),
+      issue: optionalText(biblio.issue),
+      firstPage: optionalText(biblio.firstPage),
+      lastPage: optionalText(biblio.lastPage),
+    },
+    isRetracted: Boolean(p.isRetracted),
+  };
+}
+
+function normalizePapers(raw: unknown): Record<string, Paper> {
+  const out: Record<string, Paper> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!id) continue;
+    const paper = normalizePaper(id, value);
+    if (paper) out[id] = paper;
+  }
+  return out;
+}
+
+function normalizeFeynmanFeedback(raw: unknown): FeynmanFeedback | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const f = raw as Record<string, unknown>;
+  if (typeof f.score !== "number" || !Number.isFinite(f.score)) return null;
+  return {
+    score: Math.max(0, Math.min(100, Math.round(f.score))),
+    verdict: textOr(f.verdict),
+    strengths: stringList(f.strengths),
+    gaps: stringList(f.gaps),
+    missingAssumptions: stringList(f.missingAssumptions),
+    modelExplanation: textOr(f.modelExplanation),
+    flashcards: Array.isArray(f.flashcards)
+      ? f.flashcards
+          .filter(
+            (card): card is { front: string; back: string } =>
+              Boolean(card) &&
+              typeof card === "object" &&
+              typeof (card as { front?: unknown }).front === "string" &&
+              typeof (card as { back?: unknown }).back === "string",
+          )
+          .map((card) => ({ front: card.front, back: card.back }))
+      : [],
+  };
+}
+
 function normalizeLoaded(raw: unknown): WorkspaceState {
   const base = defaultState();
   if (!raw || typeof raw !== "object") return base;
@@ -151,15 +243,35 @@ function normalizeLoaded(raw: unknown): WorkspaceState {
         }))
     : [];
   const feynman: FeynmanEntry[] = Array.isArray(r.feynman)
-    ? r.feynman.filter(
-        (f): f is FeynmanEntry =>
-          Boolean(f && typeof f.id === "string" && f.feedback && typeof f.feedback.score === "number"),
-      )
+    ? r.feynman.flatMap((entry) => {
+        if (!entry || typeof entry !== "object" || typeof entry.id !== "string") return [];
+        const feedback = normalizeFeynmanFeedback(entry.feedback);
+        if (!feedback) return [];
+        return [
+          {
+            id: entry.id,
+            paperId: textOr(entry.paperId),
+            explanation: textOr(entry.explanation),
+            feedback,
+            createdAt: finiteNumber(entry.createdAt, Date.now()),
+          },
+        ];
+      })
     : [];
-  const matrix =
-    r.matrix && typeof r.matrix === "object" && !Array.isArray(r.matrix)
-      ? (r.matrix as Record<string, MatrixAnalysis>)
-      : {};
+  const matrix: Record<string, MatrixAnalysis> = {};
+  if (r.matrix && typeof r.matrix === "object" && !Array.isArray(r.matrix)) {
+    for (const [id, value] of Object.entries(r.matrix as Record<string, unknown>)) {
+      if (!id || !value || typeof value !== "object" || Array.isArray(value)) continue;
+      const m = value as Record<string, unknown>;
+      matrix[id] = {
+        methodology: textOr(m.methodology),
+        keyFinding: textOr(m.keyFinding),
+        mathFramework: textOr(m.mathFramework),
+        limitations: textOr(m.limitations),
+        analyzedAt: finiteNumber(m.analyzedAt, Date.now()),
+      };
+    }
+  }
   const matrixIds = Array.isArray(r.matrixIds)
     ? r.matrixIds.filter((id): id is string => typeof id === "string").slice(0, 5)
     : [];
@@ -176,7 +288,7 @@ function normalizeLoaded(raw: unknown): WorkspaceState {
 
   return {
     version: 1,
-    papers: r.papers && typeof r.papers === "object" ? (r.papers as Record<string, Paper>) : {},
+    papers: normalizePapers(r.papers),
     collections: collections.length ? collections : base.collections,
     notes,
     edges,

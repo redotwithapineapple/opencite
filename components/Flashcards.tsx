@@ -94,7 +94,9 @@ export default function Flashcards({
       const interactive = Boolean(
         target?.closest("input, textarea, select, button, a, [contenteditable='true']"),
       );
+      const typing = Boolean(target?.closest("input, textarea, select, [contenteditable='true']"));
       const key = event.key;
+      if (typing) return;
       if (key === " " || key === "Enter") {
         if (interactive) return;
         event.preventDefault();

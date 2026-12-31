@@ -68,7 +68,7 @@ export default function AiSettingsModal({
     setError(null);
     if (mode === "publik") {
       if (!publikConnected) {
-        setError("Publik sign-in is not connected on this deployment. Use your own API key instead.");
+        setError("publik sign-in is not connected here. Use your own API key instead.");
         return;
       }
       updateAiConfig({ mode: "publik", provider, apiKey: apiKey.trim(), model: model.trim() || AI_MODEL_DEFAULTS[provider] });
@@ -137,7 +137,7 @@ export default function AiSettingsModal({
                     ? publikHandle
                       ? `Connected as @${publikHandle}. Uses your publik balance.`
                       : "Connected. Uses your publik balance."
-                    : "Not connected on this deployment."}
+                    : "Not connected here."}
                 </small>
               </span>
               {mode === "publik" && publikConnected && <Check size={16} className="provider-check" />}

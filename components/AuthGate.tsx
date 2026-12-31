@@ -214,8 +214,8 @@ export default function AuthGate({ auth, onRefresh, onContinueLocal, onOpenBug }
               </span>
               <h2>Step into the studio</h2>
               <p className="gate-card-copy">
-                Publik sign-in is not connected to this deployment yet. You can explore every research and study
-                tool locally, and add your own AI key whenever you want the copilot.
+                publik sign-in is not connected here yet. You can explore every research and study tool
+                locally, and add your own AI key whenever you want the copilot.
               </p>
               <button type="button" className="btn btn-primary btn-lg btn-block" onClick={onContinueLocal}>
                 Continue in local mode <ArrowRight size={17} />

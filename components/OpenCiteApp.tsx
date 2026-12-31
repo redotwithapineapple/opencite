@@ -80,7 +80,7 @@ function Studio({ auth, publikConnected, onRefreshAuth, onOpenSettings }: Studio
     navigate("graph");
   };
 
-  const pageLabel = `${VIEW_LABEL[view]}${drawerPaper ? ` > Paper: ${truncate(drawerPaper.title, 90)}` : ""}`;
+  const pageLabel = `${VIEW_LABEL[view]}${drawerPaper ? ` › ${truncate(drawerPaper.title, 90)}` : ""}`;
 
   return (
     <>

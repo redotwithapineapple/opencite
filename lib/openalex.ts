@@ -409,6 +409,22 @@ export async function fetchGraph(focusId: string, focusWork?: RawWork): Promise<
     relatedPromise,
   ]);
 
+  // If every lookup that was needed failed, say so instead of showing an empty map.
+  const wanted = [
+    priorIds.length ? priorRes : null,
+    focus.citations > 0 ? derivativeRes : null,
+    relatedIds.length ? relatedRes : null,
+  ].filter((result): result is PromiseSettledResult<{ results?: RawWork[] }> => result !== null);
+  if (wanted.length && wanted.every((result) => result.status === "rejected")) {
+    const reason = (wanted[0] as PromiseRejectedResult).reason;
+    if (reason instanceof OpenAlexError) throw reason;
+    throw new OpenAlexError(
+      "upstream_error",
+      "OpenAlex could not build the citation map. Please try again.",
+      502,
+    );
+  }
+
   const pick = (result: PromiseSettledResult<{ results?: RawWork[] }>): RawWork[] =>
     result.status === "fulfilled" ? (result.value.results ?? []) : [];
 

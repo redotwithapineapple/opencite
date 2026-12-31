@@ -60,10 +60,11 @@ function linkUrl(paper: Paper): string {
 
 function bibEscape(text: string): string {
   return text
-    .replace(/\\/g, "\\textbackslash{}")
+    .replace(/\\/g, "\u0000")
     .replace(/([&%$#_{}])/g, "\\$1")
     .replace(/~/g, "\\textasciitilde{}")
-    .replace(/\^/g, "\\textasciicircum{}");
+    .replace(/\^/g, "\\textasciicircum{}")
+    .replace(/\u0000/g, "\\textbackslash{}");
 }
 
 export function citationKey(paper: Paper): string {

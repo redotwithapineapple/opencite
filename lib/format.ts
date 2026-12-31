@@ -28,13 +28,9 @@ export function authorLine(
   if (!authors.length) return "Unknown authors";
   const shown = authors.slice(0, max).map((a) => a.name);
   const total = Math.max(authorCount ?? authors.length, authors.length);
-  if (total > max) {
-    if (max === 1) return `${shown[0]} et al.`;
-    return `${shown.slice(0, max - 1).join(", ")} & ${shown[max - 1]} et al.`;
-  }
-  if (shown.length === 1) return shown[0];
-  if (shown.length === 2) return `${shown[0]} & ${shown[1]}`;
-  return `${shown.slice(0, -1).join(", ")} & ${shown[shown.length - 1]}`;
+  if (shown.length === 1) return total > 1 ? `${shown[0]} et al.` : shown[0];
+  const joined = `${shown.slice(0, -1).join(", ")} & ${shown[shown.length - 1]}`;
+  return total > shown.length ? `${joined} et al.` : joined;
 }
 
 export function cleanDoiInput(raw: string): string | null {

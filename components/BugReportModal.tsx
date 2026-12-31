@@ -213,6 +213,7 @@ export default function BugReportModal({ open, onClose, pageLabel }: BugReportMo
         throw new Error(message);
       }
       setSent(true);
+      shots.forEach((shot) => URL.revokeObjectURL(shot.preview));
       setShots([]);
       try {
         window.sessionStorage.removeItem(DRAFT_KEY);

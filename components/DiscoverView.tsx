@@ -401,8 +401,7 @@ export default function DiscoverView({
                 </button>
               </div>
               <p className="empty-hint">
-                A free OpenAlex API key makes search more dependable. Add OPENALEX_API_KEY on the server if you
-                run your own copy.
+                OpenAlex is a free public index. Busy spells usually pass within a few seconds.
               </p>
             </div>
           )}

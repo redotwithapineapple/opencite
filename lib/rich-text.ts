@@ -1,10 +1,17 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 
+/**
+ * Display math ($$...$$ and \[...\]) first, inline \(...\) next, and inline
+ * $...$ last. The inline rule skips escaped dollars and currency-like text
+ * such as "$5 and $10" by requiring math to start and end without whitespace.
+ */
 const MATH_RE =
-  /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)/g;
+  /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<!\\)\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?![\s$]|\d)/g;
 
 const TOKEN = (index: number) => `OCMATHPLACEHOLDER${index}END`;
+const ESCAPED_DOLLAR_TOKEN = "OCESCAPEDDOLLARPLACEHOLDEREND";
+const ESCAPED_DOLLAR_HTML = '<span class="math-escape">$</span>';
 
 const ALLOWED_TAGS = [
   "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "ul", "ol", "li",
@@ -37,10 +44,12 @@ export function richHtml(text: string, markdown: boolean): string {
   if (!markdown) return escapeHtml(text);
 
   const blocks: string[] = [];
-  const protectedText = text.replace(MATH_RE, (match) => {
-    const index = blocks.push(match) - 1;
-    return TOKEN(index);
-  });
+  const protectedText = text
+    .replace(/\\\$/g, ESCAPED_DOLLAR_TOKEN)
+    .replace(MATH_RE, (match) => {
+      const index = blocks.push(match) - 1;
+      return TOKEN(index);
+    });
 
   let html: string;
   try {
@@ -62,7 +71,7 @@ export function richHtml(text: string, markdown: boolean): string {
           ALLOW_DATA_ATTR: false,
         });
 
-  return restoreMath(clean, blocks);
+  return restoreMath(clean, blocks).split(ESCAPED_DOLLAR_TOKEN).join(ESCAPED_DOLLAR_HTML);
 }
 
 export function katexMacros(): Record<string, string> {

@@ -115,8 +115,10 @@ export async function POST(request: NextRequest) {
   const task = body.task as AiTask;
   if (!TASKS.includes(task)) return fail("That copilot action is not supported.", 400);
 
+  if (!body.paper || typeof body.paper !== "object" || Array.isArray(body.paper)) {
+    return fail("Choose a paper first, then try again.", 400);
+  }
   const paper = sanitizePaper(body.paper);
-  if (!paper.title) return fail("A paper is needed for this action.", 400);
 
   const explanation = typeof body.explanation === "string" ? body.explanation : "";
   if (task === "feynman" && explanation.trim().length < 20) {

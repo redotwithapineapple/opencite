@@ -15,9 +15,7 @@ import {
 import { Maximize2, Minus, Plus } from "lucide-react";
 import {
   authorLine,
-  formatCompact,
   formatNumber,
-  truncate,
   yearColor,
 } from "@/lib/format";
 import type { GraphData, GraphGroup, GraphLinkType, GraphNode } from "@/lib/types";
@@ -589,25 +587,34 @@ export default function GraphCanvas({ data, onNodeClick }: GraphCanvasProps) {
       const words = text.split(/\s+/).filter(Boolean);
       const lines: string[] = [];
       let current = "";
-      for (const word of words) {
+      let index = 0;
+
+      while (index < words.length) {
+        const word = words[index];
         const candidate = current ? `${current} ${word}` : word;
-        if (ctx.measureText(candidate).width <= maxWidth || !current) {
+        if (!current || ctx.measureText(candidate).width <= maxWidth) {
           current = candidate;
-        } else {
-          lines.push(current);
-          current = word;
-          if (lines.length === maxLines) break;
+          index += 1;
+          continue;
         }
-      }
-      if (lines.length < maxLines && current) lines.push(current);
-      if (lines.length === maxLines) {
-        const used = lines.join(" ").split(/\s+/).length;
-        if (used < words.length) {
-          const joined = lines.join(" ");
-          lines[lines.length - 1] = truncate(joined, Math.max(8, joined.length - 2));
-          lines[lines.length - 1] = `${lines[lines.length - 1].replace(/…?$/, "")}…`;
+        if (lines.length === maxLines - 1) {
+          // Last allowed line: fit as many whole words as possible, then ellipsis.
+          let line = current;
+          while (index < words.length) {
+            const next = `${line} ${words[index]}`;
+            if (ctx.measureText(`${next}…`).width > maxWidth) break;
+            line = next;
+            index += 1;
+          }
+          const truncated = index < words.length;
+          lines.push(`${line.replace(/…$/, "")}${truncated ? "…" : ""}`);
+          current = "";
+          break;
         }
+        lines.push(current);
+        current = "";
       }
+      if (current && lines.length < maxLines) lines.push(current);
       return lines;
     }
 

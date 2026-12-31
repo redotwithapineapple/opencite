@@ -18,7 +18,7 @@ import {
   openPublikPlan,
   providerLabel,
 } from "@/lib/ai-client";
-import { cn, downloadText, formatNumber, slugify } from "@/lib/format";
+import { cn, downloadText, formatNumber } from "@/lib/format";
 import { exportableWorkspace, workspaceMarkdown } from "@/lib/export";
 import { toast } from "@/lib/toast";
 import type { AuthInfo, ViewKey } from "@/lib/types";
@@ -94,7 +94,7 @@ export default function TopNav({
     try {
       await openPublikPlan();
       await onRefreshAuth();
-      toast("Plan window closed. Your account is refreshed.", "success");
+      toast("Account refreshed. You are ready to continue.", "success");
     } catch (e) {
       toast(e instanceof Error ? e.message : "No plan window is available right now.", "error");
     } finally {
@@ -214,10 +214,10 @@ export default function TopNav({
                       <strong>{accountLabel}</strong>
                       <span>
                         {claimed
-                          ? "Signed in with publik on this server"
+                          ? "Signed in with publik"
                           : auth.configured
-                            ? "Workspace waiting for publik sign-in"
-                            : "Local workspace · saved in this browser"}
+                            ? "Not signed in yet"
+                            : "Local workspace, saved in this browser"}
                       </span>
                     </div>
                   </div>
@@ -307,8 +307,8 @@ export default function TopNav({
                   {!auth.configured && (
                     <div className="popover-section">
                       <p className="popover-note">
-                        This deployment has no publik sign-in connected. Papers, collections and study notes stay in
-                        this browser.
+                        publik sign-in is not connected here. Papers, collections and study notes stay in this
+                        browser.
                       </p>
                     </div>
                   )}
