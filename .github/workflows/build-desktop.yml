@@ -125,7 +125,7 @@ jobs:
       - name: Install Electron tooling
         shell: bash
         working-directory: electron-shell
-        run: npm install --no-audit --no-fund electron electron-builder
+        run: npm install --no-audit --no-fund --save-dev electron electron-builder
 
       - name: Build installers
         shell: bash
