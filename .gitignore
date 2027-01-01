@@ -13,3 +13,7 @@ screenshots
 *.jpg
 *.jpeg
 *.webp
+!public/logo.png
+!public/icon.png
+!public/screenshots/
+!public/screenshots/*.png

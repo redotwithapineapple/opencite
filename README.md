@@ -1,6 +1,28 @@
 # OpenCite
 
+<img src="public/logo.png" width="112" alt="OpenCite logo" />
+
 OpenCite is an open-source research studio. It searches OpenAlex, builds a citation graph, and adds reading tools, a study workspace, collections, and a comparison matrix.
+
+## Screenshots
+
+### Live search with the citation graph
+
+Search real papers from OpenAlex and see the works that came before and after the one in focus.
+
+![OpenCite Discover view with live search results and the citation graph](public/screenshots/01-citation-graph.png)
+
+### Reading view with citations and the research copilot
+
+Read the abstract, copy BibTeX, APA or MLA citations, and ask the copilot to break a paper down.
+
+![OpenCite reading drawer with BibTeX citation and copilot actions](public/screenshots/02-paper-drawer.png)
+
+### Study studio
+
+Explain an idea in plain words, get a tutor's note, and turn gaps into flashcards, with formulas rendered in KaTeX.
+
+![OpenCite Study studio with Feynman recall feedback and rendered formulas](public/screenshots/03-study-board.png)
 
 ## Features
 

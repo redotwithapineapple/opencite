@@ -1,21 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#191627"/>
-      <stop offset="1" stop-color="#090b11"/>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0" stop-color="#0F1A2E"/>
+      <stop offset="0.55" stop-color="#0A101E"/>
+      <stop offset="1" stop-color="#070913"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="110" y1="360" x2="400" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="0.5" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#22D3EE"/>
     </linearGradient>
-    <linearGradient id="line" x1="14" y1="50" x2="52" y2="14" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#B9ACFF"/>
-      <stop offset="0.5" stop-color="#6FD6FF"/>
-      <stop offset="1" stop-color="#7CE8C5"/>
+    <linearGradient id="edgeDim" x1="110" y1="360" x2="400" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#5EEAD4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0.55"/>
     </linearGradient>
+    <radialGradient id="core" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#ECFEFF"/>
+      <stop offset="0.35" stop-color="#67E8F9"/>
+      <stop offset="0.75" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#22D3EE" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#5EEAD4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="border" x1="40" y1="24" x2="472" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="56" y1="48" x2="456" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0.25"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="nodeGlow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="clip">
+      <rect width="512" height="512" rx="116"/>
+    </clipPath>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="rgba(255,255,255,0.12)"/>
-  <circle cx="32" cy="32" r="23" stroke="url(#line)" stroke-opacity="0.3" stroke-width="1.6" fill="none"/>
-  <path d="M19 41L27.5 24.5L37.2 34.5L45.5 17.5" stroke="url(#line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <circle cx="19" cy="41" r="4.2" fill="#F4F2FF"/>
-  <circle cx="27.5" cy="24.5" r="3.8" fill="#7CE8C5"/>
-  <circle cx="37.2" cy="34.5" r="3.8" fill="#6FD6FF"/>
-  <circle cx="45.5" cy="17.5" r="4.6" fill="#FFC97A"/>
+
+  <g clip-path="url(#clip)">
+    <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+
+    <ellipse cx="256" cy="252" rx="218" ry="188" fill="url(#halo)"/>
+    <ellipse cx="150" cy="140" rx="120" ry="100" fill="url(#starHalo)" opacity="0.8"/>
+    <ellipse cx="382" cy="356" rx="120" ry="100" fill="url(#starHalo)" opacity="0.7"/>
+
+    <circle cx="256" cy="256" r="172" stroke="url(#edgeDim)" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="3 9"/>
+    <circle cx="256" cy="256" r="122" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.2"/>
+
+    <g fill="#A5F3FC">
+      <circle cx="358" cy="104" r="2.4" opacity="0.5"/>
+      <circle cx="104" cy="212" r="2" opacity="0.35"/>
+      <circle cx="414" cy="238" r="2.2" opacity="0.45"/>
+      <circle cx="330" cy="426" r="2.4" opacity="0.4"/>
+      <circle cx="150" cy="424" r="2" opacity="0.35"/>
+      <circle cx="432" cy="132" r="1.8" opacity="0.3"/>
+    </g>
+
+    <g stroke="url(#edgeDim)" stroke-linecap="round" fill="none">
+      <path d="M148 170 L300 108" stroke-width="2.2" opacity="0.55"/>
+      <path d="M372 152 L300 108" stroke-width="2.2" opacity="0.55"/>
+      <path d="M120 306 L148 170" stroke-width="2" opacity="0.4"/>
+      <path d="M388 326 L414 236" stroke-width="2" opacity="0.35"/>
+      <path d="M236 392 L150 424" stroke-width="2" opacity="0.3"/>
+    </g>
+
+    <g filter="url(#glow)" stroke="url(#edge)" stroke-linecap="round" fill="none">
+      <path d="M148 170 L256 256" stroke-width="5.5"/>
+      <path d="M256 256 L372 152" stroke-width="5.5"/>
+      <path d="M256 256 L388 326" stroke-width="5.5"/>
+      <path d="M256 256 L236 392" stroke-width="5.5"/>
+      <path d="M256 256 L120 306" stroke-width="5.5"/>
+      <path d="M148 170 L120 306" stroke-width="4.2" opacity="0.9"/>
+      <path d="M372 152 L388 326" stroke-width="4.2" opacity="0.9"/>
+      <path d="M236 392 L120 306" stroke-width="4.2" opacity="0.9"/>
+    </g>
+
+    <g fill="#D1FAE5">
+      <circle cx="190" cy="204" r="2.6" opacity="0.8"/>
+      <circle cx="322" cy="196" r="2.6" opacity="0.8"/>
+      <circle cx="330" cy="296" r="2.6" opacity="0.8"/>
+      <circle cx="246" cy="330" r="2.6" opacity="0.8"/>
+      <circle cx="180" cy="284" r="2.6" opacity="0.8"/>
+    </g>
+
+    <g filter="url(#nodeGlow)">
+      <circle cx="148" cy="170" r="17" fill="#34D399"/>
+      <circle cx="148" cy="170" r="17" stroke="#D1FAE5" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="372" cy="152" r="14" fill="#22D3EE"/>
+      <circle cx="372" cy="152" r="14" stroke="#ECFEFF" stroke-opacity="0.6" stroke-width="2"/>
+      <circle cx="388" cy="326" r="19" fill="#2DD4BF"/>
+      <circle cx="388" cy="326" r="19" stroke="#D1FAE5" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="236" cy="392" r="13" fill="#5EEAD4"/>
+      <circle cx="236" cy="392" r="13" stroke="#ECFEFF" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="120" cy="306" r="15" fill="#22D3EE"/>
+      <circle cx="120" cy="306" r="15" stroke="#ECFEFF" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="300" cy="108" r="9" fill="#A7F3D0"/>
+      <circle cx="300" cy="108" r="9" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6"/>
+    </g>
+
+    <circle cx="256" cy="256" r="62" fill="url(#halo)"/>
+    <circle cx="256" cy="256" r="34" stroke="url(#edge)" stroke-opacity="0.65" stroke-width="2"/>
+    <g filter="url(#nodeGlow)">
+      <circle cx="256" cy="256" r="25" fill="url(#core)"/>
+      <circle cx="256" cy="256" r="25" stroke="#ECFEFF" stroke-opacity="0.75" stroke-width="2"/>
+    </g>
+    <circle cx="248" cy="247" r="7" fill="#FFFFFF" opacity="0.55" filter="url(#softGlow)"/>
+
+    <rect x="2" y="2" width="508" height="508" rx="114" stroke="url(#rim)" stroke-width="2" opacity="0.5"/>
+  </g>
+
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" stroke="url(#border)" stroke-width="3" fill="none"/>
 </svg>
